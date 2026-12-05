@@ -14,6 +14,11 @@
 /recomp/CMakeUserPresets.json
 /toolchain/xenia/
 /xenia.log
+/regpu.log
+
+# Optional Windows-only Glue2GPU/ReGPU checkouts (obtained by setup script).
+/thirdparty/Glue2GPU/
+/thirdparty/ReGPU/
 
 # Local captures and profiling data.
 /docs/a.csv

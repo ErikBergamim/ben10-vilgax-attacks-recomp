@@ -46,6 +46,21 @@ Extract files from your own game copy into `private/` (including `default.xex` a
 ./scripts/run_game.sh
 ```
 
+### Alternativa D3D12 (Glue2GPU)
+
+Há também um caminho experimental Windows/D3D12 baseado em Glue2GPU + ReGPU,
+testável no Linux pelo Wine com VKD3D-Proton. Ele é opcional e não substitui o
+build Vulkan padrão. Veja [docs/GLUE2GPU.md](docs/GLUE2GPU.md) para preparar,
+compilar e iniciar o executável correto.
+
+### Instalação no Windows
+
+Para usuários finais, há um instalador portátil em `installer/`. Ele aceita o
+`.xex` do dump, opcionalmente uma pasta com os dados extraídos, e cria um
+`Play-Ben10.cmd` com seleção entre ReXGlue Vulkan e Glue2GPU D3D12. Consulte
+[docs/INSTALL_WINDOWS.md](docs/INSTALL_WINDOWS.md). O dump continua sendo
+fornecido pelo usuário e nunca é incluído no repositório.
+
 The launcher checks that the extracted files, executable, and shared libraries are available. Choose a window mode with:
 
 ```sh
