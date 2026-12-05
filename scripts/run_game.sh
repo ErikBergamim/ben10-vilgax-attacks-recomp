@@ -6,6 +6,14 @@ GAME="${BEN10_GAME_EXECUTABLE:-$ROOT/recomp/out/build/linux-amd64/Debug/ben10_vi
 GAME_ROOT="$ROOT/private"
 source "$ROOT/scripts/activate_local_build_env.sh"
 
+# The executable links against the SDK's shared runtime. Keep the launcher
+# self-contained so it works from a fresh terminal, not only from the shell
+# that built the SDK.
+SDK_LIB="$ROOT/toolchain/ReXGlue/out/install/linux-amd64/lib"
+if [[ -d "$SDK_LIB" ]]; then
+  export LD_LIBRARY_PATH="$SDK_LIB${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+fi
+
 # PipeWire's native SDL backend caused slow/garbled title audio on this host.
 # Prefer its PulseAudio compatibility route, while allowing an explicit override.
 export SDL_AUDIODRIVER="${SDL_AUDIODRIVER:-pulseaudio}"
@@ -39,7 +47,19 @@ if [[ -n "$MISSING_LIBS" ]]; then
   exit 1
 fi
 
+RENDERER_ARGS=()
+case "${BEN10_NATIVE_RENDERER:-0}" in
+  1|true|TRUE|yes|YES) RENDERER_ARGS+=("--native_x_renderer=true") ;;
+esac
+case "${BEN10_NATIVE_RENDERER_TRACE:-0}" in
+  1|true|TRUE|yes|YES) RENDERER_ARGS+=("--native_x_renderer_trace=true") ;;
+esac
+case "${BEN10_NATIVE_RENDERER_VERIFY:-0}" in
+  1|true|TRUE|yes|YES) RENDERER_ARGS+=("--native_x_renderer_verify=true") ;;
+esac
+
 exec "$GAME" \
-  "--title.game_root=$GAME_ROOT" \
-  "--gpu.xenos.allow_invalid_fetch_constants=true" \
+  "--game_data_root=$GAME_ROOT" \
+  "--gpu_allow_invalid_fetch_constants=true" \
+  "${RENDERER_ARGS[@]}" \
   "$@"
