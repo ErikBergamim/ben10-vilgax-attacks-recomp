@@ -1,0 +1,3 @@
+[submodule "toolchain/ReXGlue"]
+	path = toolchain/ReXGlue
+	url = https://github.com/ErikBergamim/rexglue-sdk.git

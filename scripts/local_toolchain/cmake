@@ -1,0 +1,7 @@
+#!/usr/bin/env bash
+set -euo pipefail
+ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/../.." && pwd)"
+CMAKE_ROOT="$(find "$ROOT/.tools/debian/usr/share" -maxdepth 1 -type d -name 'cmake-*' | sort -V | tail -1)"
+export CMAKE_ROOT
+export LD_LIBRARY_PATH="$ROOT/.tools/debian/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+exec "$ROOT/.tools/debian/usr/bin/cmake" "$@"

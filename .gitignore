@@ -1,0 +1,29 @@
+# Local game files; never commit.
+/private/**
+!/private/.gitkeep
+
+# Local build outputs and generated artifacts.
+/.tools/
+/.venv-tools/
+/ppc/
+/build/
+/out/
+/recomp/assets
+/recomp/generated/
+/recomp/out/
+/recomp/CMakeUserPresets.json
+/toolchain/xenia/
+/xenia.log
+
+# Local captures and profiling data.
+/docs/a.csv
+/docs/eventos.txt
+__pycache__/
+*.py[cod]
+*.xex
+*.xexp
+*.iso
+*.xbe
+*.pdb
+*.elf
+*.map
