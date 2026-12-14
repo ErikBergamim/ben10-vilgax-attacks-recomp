@@ -3,7 +3,7 @@
 #include <rex/rex_app.h>
 
 #include "generated/default/ben10_vilgax_attacks_init.h"
-#ifndef BEN10_USE_GLUE2GPU
+#ifdef BEN10_USE_NATIVE_X_RENDERER
 #include <native_x_renderer/native_x_renderer.h>
 #include "native/ben10_native_x_renderer_profile.h"
 #endif
@@ -31,7 +31,7 @@ class Ben10VilgaxAttacksApp : public rex::ReXApp {
     if (window()) {
       window()->SetTitle("Ben 10: Alien Force - Vilgax Attacks");
     }
-#ifndef BEN10_USE_GLUE2GPU
+#ifdef BEN10_USE_NATIVE_X_RENDERER
     native_x_renderer::Initialize(ben10::native::RendererProfile(),
                                   runtime()->graphics_system(), window(),
                                   cache_root());

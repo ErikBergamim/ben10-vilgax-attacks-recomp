@@ -14,6 +14,11 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # opt-in so a missing Windows SDK or ReGPU checkout cannot break the working
 # Linux build.
 option(BEN10_ENABLE_GLUE2GPU "Build and stage the Glue2GPU/ReGPU D3D12 plugin" OFF)
+option(BEN10_ENABLE_NATIVE_X_RENDERER "Build the legacy NativeXRenderer path when present" ON)
+if(NOT EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/../native_x_renderer/CMakeLists.txt")
+  set(BEN10_ENABLE_NATIVE_X_RENDERER OFF CACHE BOOL
+      "NativeXRenderer source tree is not present" FORCE)
+endif()
 set(BEN10_GLUE2GPU_SOURCE_DIR
     "${CMAKE_CURRENT_SOURCE_DIR}/../thirdparty/Glue2GPU"
     CACHE PATH "Glue2GPU checkout containing plugin/CMakeLists.txt")
@@ -50,6 +55,12 @@ endif()
 
 find_package(rexglue CONFIG REQUIRED)
 
+if(TARGET rex::runtime)
+  set(BEN10_REX_RUNTIME_TARGET rex::runtime)
+else()
+  set(BEN10_REX_RUNTIME_TARGET rex::sdk)
+endif()
+
 foreach(_target IN ITEMS SPIRV glslang MachineIndependent GenericCodeGen OSDependent OGLCompiler)
   if (TARGET rex::${_target} AND NOT TARGET glslang::${_target})
     add_library(glslang::${_target} ALIAS rex::${_target})
@@ -72,7 +83,7 @@ add_custom_target(ben10_vilgax_attacks_codegen
   COMMENT "Generating Ben 10 recompiled sources"
   VERBATIM)
 
-if(NOT BEN10_ENABLE_GLUE2GPU)
+if(BEN10_ENABLE_NATIVE_X_RENDERER AND NOT BEN10_ENABLE_GLUE2GPU)
   # NativeXRenderer is the Linux/Vulkan bring-up path.  Glue2GPU supplies the
   # Windows/D3D12 renderer instead, so do not pull Diligent/Vulkan into that
   # target (this also keeps the two renderer implementations independent).
@@ -89,7 +100,7 @@ endif()
 # Host sources. src/main.cpp stays on the executable.
 set(BEN10VILGAXATTACKS_HOST_SOURCES
     src/ben10_vilgax_attacks_hooks.cpp)
-if(NOT BEN10_ENABLE_GLUE2GPU)
+if(BEN10_ENABLE_NATIVE_X_RENDERER AND NOT BEN10_ENABLE_GLUE2GPU)
   list(APPEND BEN10VILGAXATTACKS_HOST_SOURCES
        src/native/ben10_native_x_renderer_hooks.cpp
        src/native/ben10_native_x_renderer_profile.cpp)
@@ -103,11 +114,11 @@ target_include_directories(ben10_vilgax_attacks_common PRIVATE
                            "${CMAKE_CURRENT_SOURCE_DIR}/src"
                            "${CMAKE_CURRENT_SOURCE_DIR}/generated/default"
                            src/native)
-if(NOT BEN10_ENABLE_GLUE2GPU)
+if(BEN10_ENABLE_NATIVE_X_RENDERER AND NOT BEN10_ENABLE_GLUE2GPU)
   target_include_directories(ben10_vilgax_attacks_common PRIVATE
                              "${CMAKE_CURRENT_SOURCE_DIR}/../native_x_renderer/include")
 endif()
-target_link_libraries(ben10_vilgax_attacks_common PRIVATE rex::runtime)
+target_link_libraries(ben10_vilgax_attacks_common PRIVATE ${BEN10_REX_RUNTIME_TARGET})
 
 add_executable(ben10_vilgax_attacks src/main.cpp)
 if(MINGW)
@@ -120,14 +131,15 @@ target_include_directories(ben10_vilgax_attacks PRIVATE
                            "${CMAKE_CURRENT_SOURCE_DIR}/src"
                            "${CMAKE_CURRENT_SOURCE_DIR}/generated/default")
 target_link_libraries(ben10_vilgax_attacks PRIVATE ben10_vilgax_attacks_common
-                      rex::runtime)
-if(NOT BEN10_ENABLE_GLUE2GPU)
-  target_link_libraries(ben10_vilgax_attacks PRIVATE native_x_renderer::native_x_renderer)
-else()
+                       ${BEN10_REX_RUNTIME_TARGET})
+if(BEN10_ENABLE_GLUE2GPU)
   target_compile_definitions(ben10_vilgax_attacks PRIVATE BEN10_USE_GLUE2GPU=1)
   if(MINGW)
     target_link_libraries(ben10_vilgax_attacks PRIVATE winpthread)
   endif()
+elseif(BEN10_ENABLE_NATIVE_X_RENDERER)
+  target_link_libraries(ben10_vilgax_attacks PRIVATE native_x_renderer::native_x_renderer)
+  target_compile_definitions(ben10_vilgax_attacks PRIVATE BEN10_USE_NATIVE_X_RENDERER=1)
 endif()
 rexglue_apply_target_settings(ben10_vilgax_attacks)
 if(MINGW)
@@ -138,9 +150,4 @@ if(MINGW)
                       -municode
                       -Wl,--unresolved-symbols=ignore-in-object-files)
 endif()
-if(BEN10_ENABLE_GLUE2GPU)
-  set(BEN10_GPU_PLUGINS regpu)
-else()
-  set(BEN10_GPU_PLUGINS xenos)
-endif()
-rexglue_configure_target(ben10_vilgax_attacks GPU_PLUGINS ${BEN10_GPU_PLUGINS})
+rexglue_configure_target(ben10_vilgax_attacks)
