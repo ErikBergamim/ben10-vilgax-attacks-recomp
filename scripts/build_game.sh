@@ -14,6 +14,9 @@ if [[ ! -d "$SDK_INSTALL" ]]; then
   echo "SDK not installed. Run ./scripts/build_sdk.sh first." >&2
   exit 1
 fi
+if [[ ! -f "$PROJECT/generated/default/sources.cmake" ]]; then
+  "$ROOT/scripts/generate_recomp.sh"
+fi
 
 cd "$PROJECT"
 cmake --preset linux-amd64 -DCMAKE_PREFIX_PATH="$SDK_INSTALL"

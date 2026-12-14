@@ -39,13 +39,15 @@ Install local tools and dependencies, then build the SDK:
 ./scripts/build_sdk.sh
 ```
 
-Extract files from your own game copy into `private/` (including `default.xex` and the data folders). Then initialize, build, and run the project:
+Extract files from your own game copy into `private/` (including `default.xex` and the data folders). Generate the recompiled sources from the manifest, then build and run:
 
 ```sh
-./scripts/init_recomp.sh
+./scripts/generate_recomp.sh
 ./scripts/build_game.sh
 ./scripts/run_game.sh
 ```
+
+`build_game.sh` runs the generation step automatically when `recomp/generated/` is missing.
 
 ### Alternativa D3D12 (Glue2GPU)
 

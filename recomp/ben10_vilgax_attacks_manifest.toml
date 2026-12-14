@@ -2,7 +2,7 @@
 
 [project]
 name = "ben10_vilgax_attacks"
-sdk_version = "0.12.0"
+sdk_version = "0.13.0"
 game_root = "../private"
 hook_sources = ["src"]
 
