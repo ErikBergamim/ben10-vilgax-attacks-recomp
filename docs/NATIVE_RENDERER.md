@@ -14,7 +14,7 @@ Skate 3 is a useful architectural reference: it captures scene data with hooks i
 
 - PPC code is recompiled to C++, and the game runs through ReXGlue.
 - Graphics output still goes through `IXenosGraphicsDriver` and the SDK's Xenos command processor.
-- The local SDK fork adds a provisional boundary in `rex/gpu/native_guest_output.h`. Vulkan can call an application callback while updating the output image; the current smoke test clears the output and draws a triangle with a native Vulkan pipeline. The title does not yet collect camera, object, mesh, or material state.
+- The provisional `rex/gpu/native_guest_output.h` callback from an older SDK fork was removed when the submodule moved to ReXGlue SDK 0.13. Two experimental renderer paths replace that bring-up work: the Glue2GPU/ReGPU D3D12 plugin (`BEN10_ENABLE_GLUE2GPU`, see [Glue2GPU](GLUE2GPU.md)) and an optional NativeXRenderer target (`BEN10_ENABLE_NATIVE_X_RENDERER`) that is only enabled when a local `native_x_renderer/` source tree is present; that tree is not part of this repository. The title does not yet collect camera, object, mesh, or material state.
 - The local game dump contains `.xbx` assets, `default.xex`, FSB audio, and WMV videos. Scene formats and renderer contracts need to be identified before choosing a loading strategy. These files are local and are not part of the public repository.
 
 ## Proposed architecture
@@ -82,27 +82,11 @@ A capture shows **what** the GPU received; it does not reveal the game's high-le
 
 #### Initial integration work
 
-The current ReXGlue SDK does not expose the `native_rhi` available in the Skate 3 fork. A provisional boundary was added in `rex/gpu/native_guest_output.h`: Vulkan can call an application callback when updating the output image. `BEN10_NATIVE_CLEAR_TEST=1` enables a dark test background with an orange triangle drawn by a native Vulkan pipeline; without the variable, the callback yields the frame to Xenos. The user confirmed the triangle appears. This verifies shader and pipeline creation, draw submission, and output-image layout transitions.
+The current ReXGlue SDK does not expose the `native_rhi` available in the Skate 3 fork. An earlier SDK fork added a provisional boundary in `rex/gpu/native_guest_output.h`: Vulkan could call an application callback when updating the output image, and `BEN10_NATIVE_CLEAR_TEST=1` drew a dark background with an orange triangle through a native Vulkan pipeline. The user confirmed the triangle appeared, which verified shader and pipeline creation, draw submission, and output-image layout transitions. ReXGlue SDK 0.13 removed that boundary, so the smoke test was deleted from this project; the experimental paths now are the ReGPU D3D12 plugin and the optional NativeXRenderer target described above.
 
 The Bellwood capture contains 535 draw calls (383 indexed) across 49 graphics pipelines. The small indexed draws are not automatically easy native targets: their Vulkan pipelines have no vertex attributes, because the translated Xenos shaders fetch data from shared guest memory. Draw EID 1926 is known to use skinning and is therefore not the first target. Next, identify one visibly static draw, map its Xenos fetch constants and guest-memory ranges, and convert that one draw to an application-owned vertex/index format. Do not infer that a low index count means static geometry.
 
-To collect the unique draw/fetch combinations while playing, run:
-
-```sh
-BEN10_NATIVE_DUMP_DRAWS=1 ./scripts/run_game.sh 2>&1 | tee private/native-draws.log
-```
-
-The diagnostic prints each distinct vertex-shader hash, primitive/count combination, fetch sizes, and decoded vertex format/stride once. It is disabled in ordinary runs.
-
-The first log yielded a promising non-skinned candidate: shader `0xE6365C91D503E5B4`, fetch slot 95, a 24-byte vertex stride (`float3` position, `float2` UV, packed 8-bit color), and a Quad List draw of 36 vertices (9 quads). This is only a candidate; its object identity and transform still need to be determined. To save the first matching vertex stream (864 bytes, raw Xbox endian layout) for inspection, run:
-
-```sh
-BEN10_NATIVE_DUMP_DRAWS=1 \
-BEN10_NATIVE_DUMP_VERTEX="$PWD/private/native-candidate-vertices.bin" \
-./scripts/run_game.sh 2>&1 | tee private/native-candidate.log
-```
-
-Play until Bellwood geometry is visible, then close the game. The log reports the captured guest address, byte count, and endian mode. The dump is diagnostic input, not a ready-to-render native mesh; decode endian and identify its transform/material before replacing the draw.
+A diagnostic build of the older SDK fork identified a promising non-skinned candidate: shader `0xE6365C91D503E5B4`, fetch slot 95, a 24-byte vertex stride (`float3` position, `float2` UV, packed 8-bit color), and a Quad List draw of 36 vertices (9 quads). Its object identity and transform still need to be determined. Reproducing that diagnostic requires re-adding the draw dump to the SDK; the candidate is recorded here as a lead, not as a ready-to-render native mesh.
 
 ### M2 — First 3D scene
 

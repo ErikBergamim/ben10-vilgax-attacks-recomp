@@ -6,15 +6,16 @@ An experimental static recompilation of the Xbox 360 version of *Ben 10: Alien F
 
 ## Project status
 
-The SDK was built locally, code generation for the title completed, and the C++ executable was compiled. On one Linux system, the game opened, audio and controller input were confirmed, and a short gameplay session worked. This does not mean the game is complete or that every level works.
+The SDK was built locally, code generation for the title completed, and the C++ executable was compiled. On one Linux system, the game opened, audio and controller input were confirmed, and a short gameplay session worked. This does not mean the game is complete or that every level works. The validated path is Linux x86-64 with ReXGlue's Vulkan renderer.
 
-**In progress:** longer campaign validation, scenes, saves, compatibility, and performance. A complete native renderer has not been implemented. The SDK fork currently contains an experimental Vulkan hook that can draw a test triangle; game scene geometry is not rendered natively yet.
+**In progress:** longer campaign validation, scenes, saves, compatibility, and performance. A complete native scene renderer has not been implemented; scene geometry is still drawn by Xenos emulation. Two experimental rendering alternatives are in development: the Windows/D3D12 path through Glue2GPU + ReGPU ([GLUE2GPU.md](docs/GLUE2GPU.md)) and an optional NativeXRenderer target that requires a local `native_x_renderer/` source tree, which is not distributed here. Neither alternative replaces the validated Vulkan path yet.
 
 See [PC validation](docs/PC_VALIDATION.md), the [roadmap](docs/ROADMAP.md), and the [technical plan](docs/PROJECT_PLAN.md) for details and known limitations.
 
 ## Requirements and game files
 
 - Linux x86-64; the current workflow uses ReXGlue's Linux AMD64 preset.
+- For the optional Windows/D3D12 path: Windows 10/11, LLVM/clang-cl, CMake 3.25 or newer, Ninja, the Windows SDK, and `d3dcompiler_47.dll` (see [GLUE2GPU.md](docs/GLUE2GPU.md)).
 - Git with submodule support, Python 3, CMake 3.25 or newer, Ninja, and Clang/Clang++ 20.
 - SDL3/Vulkan development libraries and the windowing/audio dependencies required by ReXGlue.
 - A copy of the game and its extracted files, supplied by the user under `private/`.
@@ -26,7 +27,7 @@ ReXGlue is experimental; its tools, APIs, and compatibility may change. Local co
 Clone the repository with its SDK submodule:
 
 ```sh
-git clone --recurse-submodules <REPOSITORY_URL>
+git clone --recurse-submodules https://github.com/ErikBergamim/ben10-vilgax-attacks-recomp.git
 cd ben10-vilgax-attacks-recomp
 ```
 
@@ -72,10 +73,11 @@ The launcher checks that the extracted files, executable, and shared libraries a
 
 ```text
 docs/                 project status, validation, and technical notes
+installer/            Windows installer and launcher scripts
 private/              local game files; ignored by Git
 recomp/               CMake configuration and project startup code
 scripts/              setup, build, run, and helper tools
-toolchain/ReXGlue/    upstream SDK included as a submodule
+toolchain/ReXGlue/    ReXGlue SDK fork included as a submodule
 ```
 
 Generated code, build outputs, captures, profiling data, and local game files are ignored by Git.
@@ -86,4 +88,4 @@ AI tools are used to assist with development and documentation. The project is s
 
 ## License
 
-This repository does not yet specify a license for its own code. The ReXGlue SDK has its own license in the submodule. Game files and trademarks belong to their respective owners and are not included here.
+The project's own code is released under the MIT License; see [LICENSE](LICENSE). The ReXGlue SDK submodule and other third-party components keep their own licenses. Game files and trademarks belong to their respective owners and are not included here.
