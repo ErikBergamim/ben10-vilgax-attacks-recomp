@@ -49,20 +49,20 @@ Extract files from your own game copy into `private/` (including `default.xex` a
 
 `build_game.sh` runs the generation step automatically when `recomp/generated/` is missing.
 
-### Alternativa D3D12 (Glue2GPU)
+### D3D12 alternative (Glue2GPU)
 
-Há também um caminho experimental Windows/D3D12 baseado em Glue2GPU + ReGPU,
-testável no Linux pelo Wine com VKD3D-Proton. Ele é opcional e não substitui o
-build Vulkan padrão. Veja [docs/GLUE2GPU.md](docs/GLUE2GPU.md) para preparar,
-compilar e iniciar o executável correto.
+There is also an experimental Windows/D3D12 path based on Glue2GPU + ReGPU,
+testable on Linux through Wine with VKD3D-Proton. It is optional and does not
+replace the default Vulkan build. See [docs/GLUE2GPU.md](docs/GLUE2GPU.md) to
+prepare, build, and start the correct executable.
 
-### Instalação no Windows
+### Windows installation
 
-Para usuários finais, há um instalador portátil em `installer/`. Ele aceita o
-`.xex` do dump, opcionalmente uma pasta com os dados extraídos, e cria um
-`Play-Ben10.cmd` com seleção entre ReXGlue Vulkan e Glue2GPU D3D12. Consulte
-[docs/INSTALL_WINDOWS.md](docs/INSTALL_WINDOWS.md). O dump continua sendo
-fornecido pelo usuário e nunca é incluído no repositório.
+For end users, there is a portable installer in `installer/`. It accepts the
+dump's `.xex`, optionally a folder with the extracted data, and creates a
+`Play-Ben10.cmd` launcher with a choice between ReXGlue Vulkan and Glue2GPU
+D3D12. See [docs/INSTALL_WINDOWS.md](docs/INSTALL_WINDOWS.md). The dump is
+still supplied by the user and is never included in the repository.
 
 The launcher checks that the extracted files, executable, and shared libraries are available. Choose a window mode with:
 
